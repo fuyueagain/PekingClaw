@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PekingClaw · SO-ARM101 POV Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Hardware & Link Telemetry Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🦆</span>
+        <div class="brand-text">
+          <span class="brand-name">PEKINGCLAW</span>
+          <span class="brand-sub">SO-ARM101 · POV TELEMETRY CONSOLE</span>
+        </div>
+      </div>
+
+      <div class="link-pills" aria-label="Hardware link status">
+        <div class="pill" id="pill-arm" data-state="offline">
+          <span class="pill-dot"></span>
+          <span class="pill-label">ARM</span>
+          <span class="pill-value" id="arm-link-text">DISCONNECTED</span>
+        </div>
+        <div class="pill" id="pill-cam" data-state="offline">
+          <span class="pill-dot"></span>
+          <span class="pill-label">POV CAM</span>
+          <span class="pill-value" id="cam-link-text">NO SIGNAL</span>
+        </div>
+        <div class="pill" id="pill-seq" data-state="idle">
+          <span class="pill-dot"></span>
+          <span class="pill-label">STATE</span>
+          <span class="pill-value" id="seq-pill-text">STATIONARY</span>
+        </div>
+        <div class="pill pill-mono">
+          <span class="pill-label">RUNS</span>
+          <span class="pill-value" id="runs-pill-text">00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Telemetry + Centre-Stage POV Grid -->
+    <main class="workspace">
+      <!-- Left Rail: 6-DOF Joint & Bus Telemetry -->
+      <aside class="panel panel-left" aria-label="Robotic arm telemetry">
+        <div class="panel-head">
+          <h2>6-DOF JOINT TELEMETRY</h2>
+          <span class="tag" id="telemetry-source-tag" data-mode="sim">SIMULATED</span>
+        </div>
+
+        <div class="joint-list" id="joint-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel-head compact">
+          <h2>SERVO BUS HEALTH</h2>
+          <span class="mono-dim" id="arm-port-label">STS3215</span>
+        </div>
+
+        <dl class="bus-grid">
+          <div class="metric-box">
+            <dt>VOLTAGE</dt>
+            <dd id="bus-voltage">--.- V</dd>
+          </div>
+          <div class="metric-box">
+            <dt>PEAK TEMP</dt>
+            <dd id="bus-temp">-- °C</dd>
+          </div>
+          <div class="metric-box">
+            <dt>TORQUE</dt>
+            <dd id="bus-torque">OFFLINE</dd>
+          </div>
+          <div class="metric-box">
+            <dt>BAUD RATE</dt>
+            <dd id="bus-baud">1.0 Mbps</dd>
+          </div>
+        </dl>
+
+        <p class="diag-note" id="arm-diag-note">Checking serial bus link…</p>
+      </aside>
+
+      <!-- Centre Stage: Arm POV Video Viewport + Single Spacebar Trigger -->
+      <section class="center-stage" aria-label="Robotic arm POV stream and primary control">
+        <div class="pov-frame" id="pov-frame" data-camera="offline" data-stage="stationary">
+          <!-- Real MJPEG stream (visible automatically when camera is linked) -->
+          <img id="pov-video" class="pov-video" alt="Robotic arm point-of-view camera feed" hidden>
+
+          <!-- Canvas HUD + offline POV optical placeholder -->
+          <canvas id="pov-canvas" class="pov-canvas"></canvas>
+
+          <!-- Top-left & Top-right Camera HUD Overlay -->
+          <div class="hud-top">
+            <div class="hud-chip" id="hud-cam-badge">
+              <span class="rec-dot"></span>
+              <span id="hud-cam-label">POV PLACEHOLDER · NO LINK</span>
+            </div>
+            <div class="hud-meta">
+              <span id="hud-res">1280×720 SIM</span>
+              <span class="sep">·</span>
+              <span id="hud-fps">0.0 FPS</span>
+              <span class="sep">·</span>
+              <span id="hud-clock">00:00:00</span>
+            </div>
+          </div>
+
+          <!-- Offline / Link Diagnostic Center Callout (shown when arm or camera is disconnected) -->
+          <div class="placeholder-banner" id="placeholder-banner">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M2 8.5A2.5 2.5 0 0 1 4.5 6h9A2.5 2.5 0 0 1 16 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 2 15.5v-7Z"/>
+                <path d="m16 10.5 5-3v9l-5-3"/>
+                <path d="M3 3l18 18" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="placeholder-copy">
+              <div class="placeholder-title" id="placeholder-title">ROBOTIC ARM &amp; POV CAMERA NOT DETECTED</div>
+              <div class="placeholder-sub" id="placeholder-sub">
+                Displaying live kinematic POV placeholder. Connect controller or camera stream to switch to live video.
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Pick Result Toast inside POV Viewport -->
+          <div class="pov-callout" id="pov-callout" hidden>
+            <span class="callout-kicker">SELECTED HAND (PLAYER POV)</span>
+            <strong class="callout-choice" id="pov-callout-text">LEFT HAND</strong>
+          </div>
+
+          <!-- Bottom Telemetry Strip inside POV Viewport -->
+          <div class="hud-bottom">
+            <div class="hud-kv">
+              <span>PAN</span><strong id="hud-pan">+0.0°</strong>
+            </div>
+            <div class="hud-kv">
+              <span>REACH</span><strong id="hud-reach">18%</strong>
+            </div>
+            <div class="hud-kv">
+              <span>HEIGHT</span><strong id="hud-height">24%</strong>
+            </div>
+            <div class="hud-kv">
+              <span>FOV</span><strong>78°</strong>
+            </div>
+            <div class="hud-kv hud-stage-readout">
+              <span id="hud-stage-label">STATIONARY</span>
+              <strong id="hud-stage-detail">Ready at home pose</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Interaction Deck: STRICTLY ONE BUTTON (Synced with Spacebar) -->
+        <div class="command-deck">
+          <div class="sequence-track" aria-hidden="true">
+            <div class="sequence-track-fill" id="sequence-progress-fill"></div>
+          </div>
+
+          <div class="command-row">
+            <div class="sequence-steps" aria-label="Sequence stages">
+              <span class="seq-step" data-s="stationary">PARK</span>
+              <span class="seq-step" data-s="lifting">LIFT</span>
+              <span class="seq-step" data-s="scanning">SCAN</span>
+              <span class="seq-step" data-s="locking">LOCK</span>
+              <span class="seq-step" data-s="picking">PICK</span>
+              <span class="seq-step" data-s="returning">HOME</span>
+            </div>
+
+            <button type="button" id="trigger-btn" class="trigger-btn" aria-live="polite">
+              <span class="trigger-indicator" aria-hidden="true"></span>
+              <span class="trigger-label" id="trigger-label">START RANDOM PICK</span>
+              <kbd class="keycap" id="space-keycap">SPACE</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Rail: Decision Readout, Top-Down Kinematic Radar & Run Log -->
+      <aside class="panel panel-right" aria-label="Decision and motion telemetry">
+        <div class="panel-head">
+          <h2>PICK DECISION</h2>
+          <span class="mono-dim" id="confidence-readout">CONF --%</span>
+        </div>
+
+        <div class="decision-card" id="decision-card" data-choice="none">
+          <div class="decision-kicker" id="decision-kicker">AWAITING TRIGGER</div>
+          <div class="decision-main" id="decision-main">STATIONARY</div>
+          <div class="decision-sub" id="decision-sub">Player’s perspective (left / right hand)</div>
+
+          <div class="belief-wrap" aria-label="Left versus right selection balance">
+            <div class="belief-labels">
+              <span>PLAYER RIGHT</span>
+              <span>PLAYER LEFT</span>
+            </div>
+            <div class="belief-bar">
+              <div class="belief-marker" id="belief-marker"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel-head compact">
+          <h2>TOP-DOWN ARM RADAR</h2>
+          <span class="mono-dim" id="radar-pan-readout">0.0°</span>
+        </div>
+
+        <div class="radar-box">
+          <svg id="arm-radar" viewBox="0 0 240 148" role="img" aria-label="Top-down robotic arm orientation">
+            <!-- Workspace arcs -->
+            <path d="M 30 128 A 90 90 0 0 1 210 128" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1" stroke-dasharray="3 4"/>
+            <path d="M 62 128 A 58 58 0 0 1 178 128" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+            <line x1="120" y1="128" x2="120" y2="24" stroke="rgba(148,163,184,0.12)" stroke-width="1" stroke-dasharray="2 4"/>
+
+            <!-- Target Hand Zones (Arm faces player: Player RIGHT is on left, Player LEFT is on right) -->
+            <g id="radar-zone-right" class="radar-zone">
+              <circle cx="62" cy="52" r="17" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/>
+              <text x="62" y="26" text-anchor="middle" class="radar-txt">P. RIGHT</text>
+            </g>
+            <g id="radar-zone-left" class="radar-zone">
+              <circle cx="178" cy="52" r="17" fill="rgba(56,189,248,0.06)" stroke="rgba(56,189,248,0.35)" stroke-width="1.2"/>
+              <text x="178" y="26" text-anchor="middle" class="radar-txt">P. LEFT</text>
+            </g>
+
+            <!-- Articulated Arm Vector -->
+            <line id="radar-arm-link" x1="120" y1="128" x2="120" y2="96" stroke="#f5c451" stroke-width="4" stroke-linecap="round"/>
+            <circle id="radar-tip-ring" cx="120" cy="96" r="11" fill="rgba(245,196,81,0.12)" stroke="#f5c451" stroke-width="1.2" opacity="0"/>
+            <circle id="radar-tip" cx="120" cy="96" r="5" fill="#f5c451"/>
+
+            <!-- Base Pedestal -->
+            <circle cx="120" cy="128" r="10" fill="#18212b" stroke="#64748b" stroke-width="1.6"/>
+            <circle cx="120" cy="128" r="3.5" fill="#e2e8f0"/>
+          </svg>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel-head compact">
+          <h2>PICK DISTRIBUTION</h2>
+          <span class="mono-dim" id="split-readout">L 0 · R 0</span>
+        </div>
+
+        <div class="split-bar" aria-label="Left versus right pick history ratio">
+          <div class="split-right" id="split-right" style="width: 50%"></div>
+          <div class="split-left" id="split-left" style="width: 50%"></div>
+        </div>
+
+        <div class="history-list" id="history-list">
+          <div class="history-empty">No sequences executed yet.</div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="server-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
