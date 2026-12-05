@@ -25,13 +25,37 @@ The goal is a playful, engaging interaction that gives the robot a sense of pers
 - A small, brightly coloured duck figure
 - Soft tapping tip and a physical emergency stop
 
-## Software Stack (planned)
+## Run the game display
 
-- Python
-- [LeRobot](https://github.com/huggingface/lerobot) – arm control, motion recording & replay
-- OpenCV + MediaPipe Hands – hand tracking, handedness, and fist/open detection
-- Ultralytics YOLO / colour segmentation – duck detection
-- Simple web UI – robot face and operator panel
+With Python 3.10 or newer, run:
+
+```bash
+python3 duck_detective.py
+```
+
+Open the printed URL and select **Enable sound**. The demo controls play a complete round with no robot attached.
+
+## Rehearse with the robot controller
+
+Run the display with `python3 duck_detective.py --live`, then run `python3 robot_bridge.py` in a second terminal on the same machine. The bridge accepts `duck`, `still`, `left` or `right`, `found` or `empty`, and `reset`. Use the player's perspective for left and right. Issue the side command once the choice has been indicated and the arm is clear of the fist.
+
+The console can replay a recorded reaction after a reveal when given an explicit arm port and a recording assigned to that outcome. Install the serial dependency with `python -m pip install -r robot/requirements.txt`, then see `python robot_bridge.py --help` for the reaction flags. The supplied recordings `a` and `b` have no assigned role. Review and bench-test a clip away from players before mapping it to an outcome.
+
+The original SO-ARM101 scripts and pose recordings are under [robot](robot/). They use a direct Feetech USB serial driver. Some scripts open the port and move the arm as soon as they start. Run only one arm controller at a time.
+
+## Connect vision or Dream Labs
+
+Use `robot_bridge.read_state()` and `robot_bridge.send_event(state, event, **fields)` from the vision/controller process. Capture the state before starting an observation or movement. The round and revision reject events that arrive after a reset or another transition.
+
+| Event | When to publish | Extra fields |
+| --- | --- | --- |
+| `duck_seen` | The duck has been confirmed in view | |
+| `finish_shuffle` | Both fists are closed and motion has settled | |
+| `picked` | Choice indicated and arm clear of the selected fist | `choice` is `left` or `right` from the player's perspective |
+| `reveal` | The selected fist has opened | `duck_visible` is true if the selected fist contains the duck |
+| `reset` | Start a new round | |
+
+The display and manual rehearsal are implemented. Automated camera detection, Dream Labs policy inference, and the calibrated tap are pending.
 
 ## Documentation
 
@@ -39,7 +63,7 @@ The goal is a playful, engaging interaction that gives the robot a sense of pers
 
 ## Project Status
 
-🚧 Early stage – requirements are being finalised (see [Open Questions](docs/PRD.md#12-open-questions)).
+🚧 Prototype – camera and tapping integration in progress (see [Open Questions](docs/PRD.md#12-open-questions)).
 
 ## Safety
 
