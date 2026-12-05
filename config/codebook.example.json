@@ -1,0 +1,19 @@
+{
+  "_comment": "Example codebook. Copy to config/codebook.local.json (gitignored) and fill in your own secret phrases. Directions refer to the PLAYER's own hands.",
+  "left": {
+    "phrases": ["Example left phrase."],
+    "keywords": ["example-left-keyword"]
+  },
+  "right": {
+    "phrases": ["Example right phrase!"],
+    "keywords": ["example-right-keyword"]
+  },
+  "celebrate": {
+    "phrases": ["Well done!"],
+    "keywords": ["well done"]
+  },
+  "sad": {
+    "phrases": ["Nice try."],
+    "keywords": ["nice try"]
+  }
+}

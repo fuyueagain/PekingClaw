@@ -1,5 +1,15 @@
+# Local-only secrets / machine-specific files
+*.local.json
+*.local.md
+config/poses.json
+
+# Python
 __pycache__/
+*.pyc
 .venv/
+.pytest_cache/
 .uv-cache/
 .uv-python/
+
+# OS
 .DS_Store

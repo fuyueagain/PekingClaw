@@ -1,0 +1,8 @@
+{
+  "_comment": "Placeholder poses for --mock only. Record real ones with: python -m pekingclaw.record_poses",
+  "home":        {"shoulder_pan": 0,   "shoulder_lift": -90, "elbow_flex": 90, "wrist_flex": 40, "wrist_roll": 0, "gripper": 20},
+  "left_hover":  {"shoulder_pan": -25, "shoulder_lift": -20, "elbow_flex": 30, "wrist_flex": 60, "wrist_roll": 0, "gripper": 5},
+  "left_tap":    {"shoulder_pan": -25, "shoulder_lift": -10, "elbow_flex": 30, "wrist_flex": 65, "wrist_roll": 0, "gripper": 5},
+  "right_hover": {"shoulder_pan": 25,  "shoulder_lift": -20, "elbow_flex": 30, "wrist_flex": 60, "wrist_roll": 0, "gripper": 5},
+  "right_tap":   {"shoulder_pan": 25,  "shoulder_lift": -10, "elbow_flex": 30, "wrist_flex": 65, "wrist_roll": 0, "gripper": 5}
+}

@@ -60,6 +60,7 @@ The display and manual rehearsal are implemented. Automated camera detection, Dr
 ## Documentation
 
 - [Product Requirements Document (PRD)](docs/PRD.md) – game flow, functional requirements, emotion design, safety, milestones, and open questions
+- [Chat Window Control](docs/CHAT_CONTROL.md) – control the arm from a chat window with secret code phrases
 
 ## Project Status
 

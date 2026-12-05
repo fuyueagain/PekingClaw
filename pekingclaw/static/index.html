@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PekingClaw 🦆</title>
+<style>
+  :root { --bg:#fffaf0; --me:#ffd84d; --bot:#ffffff; --ink:#2b2b2b; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg);
+         font:16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); }
+  header { padding:14px 18px; font-weight:700; font-size:18px; border-bottom:1px solid #f0e6c8; }
+  header small { font-weight:400; color:#999; margin-left:6px; }
+  #log { flex:1; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:72%; padding:10px 14px; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.06);
+         white-space:pre-wrap; word-wrap:break-word; }
+  .me  { align-self:flex-end; background:var(--me); border-bottom-right-radius:4px; }
+  .bot { align-self:flex-start; background:var(--bot); border-bottom-left-radius:4px; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid #f0e6c8; }
+  input { flex:1; padding:12px 14px; border-radius:22px; border:1px solid #e5dcc0; font-size:16px; outline:none; }
+  button { padding:0 18px; border-radius:22px; border:0; background:#2b2b2b; color:#fff; font-size:16px; cursor:pointer; }
+  /* covert operator ack: a tiny faint dot near a bottom corner */
+  #ack { position:fixed; bottom:3px; width:5px; height:5px; border-radius:50%; background:#d9cfae;
+         opacity:0; transition:opacity .3s; pointer-events:none; }
+</style>
+</head>
+<body>
+<header>PekingClaw 🦆<small>the duck detective</small></header>
+<div id="log"><div class="msg bot">Hi! I'm PekingClaw 🤖 Show me the duck, hide it, and I'll find it!</div></div>
+<form id="f" autocomplete="off">
+  <input id="t" placeholder="Say something to the robot..." autofocus />
+  <button>Send</button>
+</form>
+<div id="ack"></div>
+<script>
+const log = document.getElementById('log'), input = document.getElementById('t'), ack = document.getElementById('ack');
+function add(text, who) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function signal(t) {
+  if (!t) return;
+  ack.style.left = ack.style.right = '';
+  if (t === 1) ack.style.left = '3px';            // understood: player's left
+  else if (t === 2) ack.style.right = '3px';      // understood: player's right
+  else ack.style.left = 'calc(50% - 2px)';        // other action / not understood
+  ack.style.opacity = t === 3 ? .35 : .8;
+  setTimeout(() => ack.style.opacity = 0, 1500);
+}
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = input.value.trim(); if (!text) return;
+  input.value = ''; add(text, 'me');
+  try {
+    const r = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
+    const j = await r.json();
+    setTimeout(() => { add(j.reply, 'bot'); signal(j.t); }, 350);
+  } catch (err) { add('(connection lost)', 'bot'); }
+});
+</script>
+</body>
+</html>
